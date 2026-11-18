@@ -47,11 +47,13 @@ uses it in one go:
 | --- | --- | --- | --- |
 | [`handoff-writer`](skills/handoff-writer/SKILL.md) | Turn a long working session into a HANDOFF.md a fresh agent can resume from. | `meta` | 0.1.0 |
 | [`skill-rsi`](skills/skill-rsi/SKILL.md) | Rework an existing Skill into a structured, tool-backed, verifiable, improvable work system. | `meta` | 0.2.0 |
+| [`web-clipper`](skills/web-clipper/SKILL.md) | Clip a web page into clean Markdown with formulas, images and metadata intact. | `docs` | 1.0.0 |
 
 Claude Code users can install the same skills as a managed plugin:
 
 ```bash
 /plugin marketplace add gaohongkui/skills
+/plugin install docs-skills@gaohongkui-skills
 /plugin install meta-skills@gaohongkui-skills
 ```
 <!-- END:SKILLS -->

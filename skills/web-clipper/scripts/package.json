@@ -1,0 +1,10 @@
+{
+	"name": "web-clipper-scripts",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"defuddle": "^0.19.5",
+		"linkedom": "^0.18.13",
+		"playwright": "^1.64.0"
+	}
+}

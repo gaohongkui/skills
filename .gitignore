@@ -21,3 +21,6 @@ node_modules/
 # Local scratch
 tmp/
 .work/
+
+# Skill-level npm cache (web-clipper installs with --cache ./.npm-cache)
+.npm-cache/

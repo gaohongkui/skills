@@ -1,0 +1,21 @@
+{
+  "说明": "回归样例。fixture 是渲染后的 HTML 快照，跑这个文件不联网；expect 与 clip.mjs 写出的基线一致。",
+  "cases": [
+    {
+      "name": "wechat-math",
+      "site": "微信公众号",
+      "fixture": "fixtures/wechat.html",
+      "sourceUrl": "https://mp.weixin.qq.com/s/example",
+      "expect": { "formulas_inline": 1, "formulas_block": 1, "images": 1, "headings": 1, "minWords": 200 },
+      "covers": ["data-math-raw → MathML 转换", "文件名式 caption 清理", "尾部推广截断"]
+    },
+    {
+      "name": "zhihu-math",
+      "site": "知乎",
+      "fixture": "fixtures/zhihu.html",
+      "sourceUrl": "https://zhuanlan.zhihu.com/p/example",
+      "expect": { "formulas_inline": 1, "formulas_block": 1, "images": 1, "headings": 0, "minWords": 200 },
+      "covers": ["ztext-math 的 MathML annotation → LaTeX", "正文容器选择器", "图片直链保留"]
+    }
+  ]
+}

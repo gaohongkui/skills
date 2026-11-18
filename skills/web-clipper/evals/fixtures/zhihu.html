@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>如何理解尺度定律</title></head>
+<body>
+<div class="Post-RichTextContainer"><div class="RichText ztext">
+  <p>尺度定律这件事，讨论得多，真正动手验证的少。先说它解决的问题：在给定算力预算下，模型效果大致随参数、数据、算力的幂律变化。</p>
+  <p>一个简单的形式是 <span class="ztext-math" data-tex="$L(N) = (N_c/N)^{\alpha}$"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><msup><mrow><mo>(</mo><msub><mi>N</mi><mi>c</mi></msub><mo>/</mo><mi>N</mi><mo>)</mo></mrow><mi>α</mi></msup></mrow><annotation encoding="application/x-tex">L(N) = (N_c/N)^{\alpha}</annotation></semantics></math></span> 其中 N 是参数量。</p>
+  <p>块级写法如下：</p>
+  <p><span class="ztext-math" data-tex="$$C \approx 6ND$$"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>C</mi><mo>≈</mo><mn>6</mn><mi>N</mi><mi>D</mi></mrow><annotation encoding="application/x-tex">C \approx 6ND</annotation></semantics></math></span></p>
+  <p>这里的系数 6 来自前向与反向传播的浮点运算次数估算，不是精确常数。实际工程中还要考虑并行效率、通信开销和显存碎片，这些都会让有效算力低于理论值。</p>
+  <img src="https://pic1.zhimg.com/example_r.jpg" alt="缩放曲线">
+  <p>所以看到「按定律应该怎样」的推论时，先问一句：这个常数是怎么来的，在什么条件下成立。回答不了，这个推论就不能当作结论使用。</p>
+</div></div>
+</body></html>
