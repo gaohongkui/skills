@@ -18,7 +18,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SKIP_DIRS = new Set(['.git', 'node_modules', 'tmp', '.work']);
+const SKIP_DIRS = new Set(['.git', 'node_modules', '.npm-cache', 'tmp', '.work']);
 const MAX_FILE_BYTES = 1024 * 1024;
 const MAX_FINDINGS_PER_FILE = 20;
 
