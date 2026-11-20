@@ -66,11 +66,13 @@ const README_VARIANTS = [
 
 const rel = (p) => path.relative(ROOT, p).split(path.sep).join('/');
 
+const IGNORED_DIRS = new Set(['node_modules', '.npm-cache']);
+
 function listFiles(dir) {
   const out = [];
   const walk = (current) => {
     for (const entry of fs.readdirSync(current, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-      if (entry.name.startsWith('.')) continue;
+      if (entry.name.startsWith('.') || IGNORED_DIRS.has(entry.name)) continue;
       const full = path.join(current, entry.name);
       if (entry.isDirectory()) walk(full);
       else out.push(rel(full).slice(rel(dir).length + 1));
