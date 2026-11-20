@@ -149,6 +149,8 @@ node evals/run.mjs --out /tmp/evals     # 保留产物便于对比
 
 - 登录墙内容（会员文、付费文章）需要登录态：`CLIP_STORAGE_STATE` 传 cookie；有图形界面时直接用带会话的浏览器。
 - headless 反爬通过率低于有头浏览器，被识别时按第 2 步的升级路径处理。
+- **以 SVG/CHTML 渲染的公式还原不出 LaTeX**。MathJax 默认输出的是排版结果而不是 TeX 源码，defuddle 只能从 MathML 的 `<annotation>` 取原文。实测 mathjax.org 首页 2586 字、公式 0。这类页面公式会变图片或丢失，属已知限制——不要用正则硬猜。
+- 质量判读的字数阈值是 200：一页只有 88 字的合法首页（如 katex.org）也会被标「可疑」。它是提示不是拦截，人工看一眼即可。
 - defuddle 的 `createMarkdownContent` 单独在 Node 里调用会报 `document is not defined`，
   必须走 `defuddle/node` 的 `Defuddle()` 入口（clip.mjs 已如此）。
 - 脚本目录的 `package.json` 必须 `"type": "module"`；在新目录重建时别忘。
