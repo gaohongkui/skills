@@ -7,7 +7,9 @@
 // 登录态（可选）: CLIP_STORAGE_STATE=/path/state.json （Playwright storageState 格式，含 cookie）
 
 import { writeFileSync, readFileSync } from 'node:fs';
-import { chromium } from 'playwright';
+import { loadDep } from './load-deps.mjs';
+
+const { chromium } = await loadDep('playwright');
 
 const url = process.argv[2];
 const out = process.argv[3];

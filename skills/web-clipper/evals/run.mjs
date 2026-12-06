@@ -31,7 +31,8 @@ for (const c of cases) {
 	});
 	const stderr = `${run.stdout || ''}\n${run.stderr || ''}`;
 	const quality = stderr.split('\n').find((l) => l.includes('[quality]')) || '';
-	const { stats } = analyze(readFileSync(out, 'utf8'));
+	const rawOut = readFileSync(out, 'utf8');
+	const { body, stats } = analyze(rawOut);
 
 	const diffs = [];
 	for (const key of ['formulas_inline', 'formulas_block', 'images', 'headings']) {
@@ -42,6 +43,12 @@ for (const c of cases) {
 	const words = Number((stderr.match(/wordCount=(\d+)/) || [])[1] || 0);
 	if (c.expect.minWords && words < c.expect.minWords) {
 		diffs.push(`wordCount 期望 ≥${c.expect.minWords} 实际 ${words}`);
+	}
+	for (const s of c.mustContain || []) {
+		if (!body.includes(s)) diffs.push(`正文缺少预期片段: ${JSON.stringify(s)}`);
+	}
+	for (const s of c.mustNotContain || []) {
+		if (body.includes(s)) diffs.push(`正文仍残留应清理片段: ${JSON.stringify(s)}`);
 	}
 
 	if (diffs.length) {

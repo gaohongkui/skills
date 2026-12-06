@@ -7,12 +7,12 @@
 
 ## 1. 创建文档
 
-产物带 YAML frontmatter，**直接导入会被渲染成 `---` 分隔线加一坨假标题**，必须先剥掉：
+产物带 YAML frontmatter，**直接导入会被渲染成 `---` 分隔线加一坨假标题**；此外飞书公式块不支持 `\tag{...}` 编号命令（会报 `degrade_code=2129` 并整条过滤公式）。导入前用跨平台的 `postcheck.mjs --strip-frontmatter --feishu` 一步处理：
 
 ```bash
-sed '1{/^---$/!q};1,/^---$/d' <输出.md> > /tmp/clip_body.md    # 仅当文件以 --- 开头
+node <skill目录>/scripts/postcheck.mjs --strip-frontmatter --feishu "<输出.md>" "$WORK/clip_body.md"
 lark-cli docs +create --as user --doc-format markdown \
-  --title "<标题>" --parent-token <知识库节点token> --content @/tmp/clip_body.md
+  --title "<标题>" --parent-token <知识库节点token> --content @"$WORK/clip_body.md"
 ```
 
 网络图片会被自动下载转存，`$...$` / `$$...$$` 自动转成飞书公式块。
