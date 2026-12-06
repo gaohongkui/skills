@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>最佳学习率调度的变分估计（未渲染 DOM 夹具）</title></head>
+<body>
+<div class="Post-RichTextContainer"><div class="RichText ztext">
+  <h2>问题背景</h2>
+  <p>很多时候浏览器还没滚动到页面底部，知乎的 MathJax 懒渲染尚未触发，此时节点里没有 MathML，但原始 LaTeX 已经完整保存在 data-tex 属性里。参考 <a href="https://link.zhihu.com/?target=https%3A//arxiv.org/abs/2401.00001">原始论文</a> 和 <a href="https://zhida.zhihu.com/search?q=WSD&token=abc123">WSD 调度</a>。</p>
+  <p>设学习率序列为 <span class="ztext-math" data-tex="\eta_t"></span>，新版块级公式使用 data-eeimg=2 标记：</p>
+  <p><span class="ztext-math" data-eeimg="2" data-tex="\mathcal{L}(\eta) = \sum_{t=1}^T \eta_t g_t^2"></span></p>
+  <p>旧版块级公式则常见末尾裸双反斜杠写法，需要在转换时清理末尾多余的换行符，避免下游飞书解析异常：</p>
+  <p><span class="ztext-math" data-tex="\eta_t^* \propto \frac{1}{\sqrt{t}} \\"></span></p>
+  <p>同时补充足够的说明文字，用于验证在完全不依赖浏览器滚屏触发 MathJax 渲染的情况下，解析器仍能从静态或半渲染 DOM 中无损还原全部行内与块级公式，并正确解包知乎外链跳转地址、清除无信息的知乎词条搜索链接。</p>
+  <img src="data:image/svg+xml;utf8,<svg/>" data-actualsrc="https://pic2.zhimg.com/v2-lr-curve_r.jpg" alt="学习率曲线">
+</div></div>
+</body></html>

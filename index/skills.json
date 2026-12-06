@@ -50,7 +50,7 @@
     {
       "name": "web-clipper",
       "description": "把一个网页剪藏成干净、图文公式都正确的 Markdown 文件，可选导入飞书知识库。 当用户丢来一个链接并说「剪藏」「保存成 Markdown」「提取正文」「抓取这篇文章」， 或需要处理知乎、微信公众号这类带公式和图片的文章时使用。 Use when the user shares a URL and wants it clipped to Markdown with formulas and images intact.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "docs",
       "tags": [
         "clip",
@@ -60,19 +60,22 @@
         "feishu"
       ],
       "license": "MIT",
-      "compatibility": "需要 Node.js 18+；浏览器通道另需 Playwright 的 chromium（约 170MB，可选）。",
+      "compatibility": "需要 Node.js 18+；核心依赖 defuddle + linkedom 建议全局安装（npm install -g）；浏览器通道优先用 Orca 内置浏览器或可选 Playwright chromium。",
       "path": "skills/web-clipper",
       "skillFile": "skills/web-clipper/SKILL.md",
       "raw": "https://raw.githubusercontent.com/gaohongkui/skills/main/skills/web-clipper/SKILL.md",
       "files": [
         "SKILL.md",
         "evals/cases.json",
+        "evals/fixtures/wechat-data-formula.html",
         "evals/fixtures/wechat.html",
+        "evals/fixtures/zhihu-unrendered-tex.html",
         "evals/fixtures/zhihu.html",
         "evals/run.mjs",
         "references/lark-import.md",
         "scripts/browser-fetch.mjs",
         "scripts/clip.mjs",
+        "scripts/load-deps.mjs",
         "scripts/package.json",
         "scripts/postcheck.mjs",
         "scripts/render-trigger.js"

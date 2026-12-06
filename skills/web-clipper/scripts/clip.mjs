@@ -1,19 +1,19 @@
 // web-clipper: 网页剪藏为 Markdown（图文公式保真）
-// 用法: node clip.mjs <url> [output.md]
+// 用法: node clip.mjs <url> [output.md] [input.html]
 //
 // 前置条件（由 skill 保障）:
-//   - npm 依赖 defuddle + linkedom 已安装在脚本同目录（见 skill 的安装步骤）
-//   - 输入的 html-file 存在（浏览器通道产出的渲染后 HTML）；若不传则直接 fetch
+//   - npm 依赖 defuddle + linkedom 安装在本机 SSD 缓存目录（默认 ~/.cache/web-clipper，见 load-deps.mjs）
+//   - 若传入 input.html（浏览器通道产出的渲染后 HTML）则直接解析，否则直连 fetch
 //
-// 输出: Markdown 文件 + stderr 上的诊断信息（公式数/图片数/元数据）
+// 输出: Markdown 文件（含 YAML frontmatter）+ <同名>.baseline.json + stderr 诊断信息
 
-import { parseHTML } from 'linkedom';
-import { Defuddle } from 'defuddle/node';
 import { writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { loadDep } from './load-deps.mjs';
+import { analyze } from './postcheck.mjs';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const { parseHTML } = await loadDep('linkedom');
+const { Defuddle } = await loadDep('defuddle', './node');
+
 const url = process.argv[2];
 const out = process.argv[3] || 'article.md';
 const htmlFile = process.argv[4]; // 可选：外部 HTML（浏览器通道产出）
@@ -47,30 +47,108 @@ if (htmlFile && existsSync(htmlFile)) {
 
 const { document } = parseHTML(html);
 
-// ---------- 2. 站点适配层 ----------
-// 微信公众号: <span data-math-raw="$...$" data-math-display> -> <math data-latex>
-// （defuddle 不识别 data-math-raw，公式会静默丢失；LaTeX 就存在属性里）
-let siteAdapted = 0;
-for (const el of Array.from(document.querySelectorAll('[data-math-raw]'))) {
-	const raw = el.getAttribute('data-math-raw') || '';
-	const display = el.getAttribute('data-math-display') === 'true';
-	const latex = raw.replace(/^\$+/, '').replace(/\$+$/, '').trim();
-	if (!latex) continue;
-	const math = document.createElement('math');
+function makeMathEl(doc, latex, isBlock) {
+	const math = doc.createElement('math');
 	math.setAttribute('xmlns', 'http://www.w3.org/1998/Math/MathML');
-	math.setAttribute('display', display ? 'block' : 'inline');
+	math.setAttribute('display', isBlock ? 'block' : 'inline');
 	math.setAttribute('data-latex', latex);
 	math.textContent = latex; // 必须有内容，否则被空元素清理删除
-	el.replaceWith(math);
-	siteAdapted++;
+	return math;
 }
-if (siteAdapted) console.error(`[adapt] 微信公式转换 ${siteAdapted} 个`);
 
-// 知乎: 已渲染的 ztext-math 内含 MathML，defuddle 直接支持，无需适配。
-// 未渲染时（懒加载）必须由浏览器通道先触发滚动渲染（见 SKILL.md）。
+// ---------- 2. 站点适配层 ----------
+// 2a. 微信公众号（标准编辑/公式插件）: <span data-math-raw="$...$" data-math-display> -> <math data-latex>
+let wechatMathRaw = 0;
+for (const el of Array.from(document.querySelectorAll('[data-math-raw]'))) {
+	const raw = el.getAttribute('data-math-raw') || '';
+	const display = el.getAttribute('data-math-display') === 'true' || raw.trim().startsWith('$$');
+	const latex = raw.replace(/^\$+/, '').replace(/\$+$/, '').trim();
+	if (!latex) continue;
+	el.replaceWith(makeMathEl(document, latex, display));
+	wechatMathRaw++;
+}
+if (wechatMathRaw) console.error(`[adapt] 微信 data-math-raw 公式转换 ${wechatMathRaw} 个`);
 
-// 通用清理：无信息量的文件名 caption/alt（如微信全部图片 alt/caption 都叫 image.png）
-// 判据是可靠信号（内容本身就是文件名模式），不是猜测语义；对任意站点成立。
+// 2b. 微信公众号（mdnice / Doocs-md 等排版器）: [data-formula="..."] -> <math data-latex>
+// 注意：mdnice 会在外层 <span data-formula> 里再嵌套内层 <span data-formula>，必须跳过有祖先 [data-formula] 的节点防翻倍
+let wechatDataFormula = 0;
+for (const el of Array.from(document.querySelectorAll('[data-formula]'))) {
+	if (el.parentElement?.closest?.('[data-formula]')) continue;
+	const raw = (el.getAttribute('data-formula') || '').trim();
+	if (!raw) continue;
+	const latex = raw.replace(/^\$+/, '').replace(/\$+$/, '').trim();
+	if (!latex) continue;
+	const tag = (el.tagName || '').toLowerCase();
+	const isBlock =
+		tag === 'section' ||
+		tag === 'div' ||
+		el.getAttribute('data-type') === 'block' ||
+		el.getAttribute('display') === 'block' ||
+		raw.startsWith('$$');
+	el.replaceWith(makeMathEl(document, latex, isBlock));
+	wechatDataFormula++;
+}
+if (wechatDataFormula) console.error(`[adapt] 微信 data-formula 公式转换 ${wechatDataFormula} 个`);
+
+// 2c. 知乎: .ztext-math[data-tex] -> <math data-latex>
+// 即使浏览器未滚屏触发 MathJax 懒渲染，知乎也已在 DOM 的 data-tex 属性里保留完整 LaTeX 源码。
+let zhihuTex = 0;
+for (const el of Array.from(document.querySelectorAll('.ztext-math[data-tex]'))) {
+	const rawAttr = (el.getAttribute('data-tex') || '').trim();
+	if (!rawAttr) continue;
+
+	const existingMath = el.querySelector('math');
+	const hasBlockMath = existingMath?.getAttribute('display') === 'block';
+	const hasEeimgBlock = el.getAttribute('data-eeimg') === '2';
+	const startsWithDoubleDollar = rawAttr.startsWith('$$') && rawAttr.endsWith('$$');
+	const hasTrailingBreak = /\\\\\s*$/.test(rawAttr) && !/\\begin\{/.test(rawAttr);
+	const hasBlockEnv = /\\begin\{(align|aligned|equation|gather|multline|cases|bmatrix|pmatrix|matrix|array)\*?\}/.test(rawAttr);
+
+	// 独占段落的单个 .ztext-math 也视为块级（需检查父 <p> 是否只有这一个非空白子节点）
+	const parent = el.parentElement;
+	let standaloneInP = false;
+	if (parent && (parent.tagName || '').toLowerCase() === 'p') {
+		const meaningful = Array.from(parent.childNodes).filter((n) => {
+			if (n === el) return true;
+			if (n.nodeType === 3) return (n.textContent || '').trim().length > 0;
+			return n.nodeType === 1;
+		});
+		if (meaningful.length === 1 && meaningful[0] === el) standaloneInP = true;
+	}
+
+	const isBlock = hasBlockMath || hasEeimgBlock || startsWithDoubleDollar || hasTrailingBreak || hasBlockEnv || standaloneInP;
+
+	let latex = rawAttr.replace(/^\$+/, '').replace(/\$+$/, '').trim();
+	// 去除知乎老版本为触发块级公式加在末尾的裸 "\\"
+	if (hasTrailingBreak) {
+		latex = latex.replace(/\\\\\s*$/, '').trim();
+	}
+	if (!latex) continue;
+
+	el.replaceWith(makeMathEl(document, latex, isBlock));
+	zhihuTex++;
+}
+if (zhihuTex) console.error(`[adapt] 知乎 ztext-math[data-tex] 公式转换 ${zhihuTex} 个`);
+
+// 2d. 通用图片懒加载兜底：把 data-src / data-original / data-actualsrc / data-lazy-src 提升为 src
+let lazyImgFixed = 0;
+for (const img of Array.from(document.querySelectorAll('img'))) {
+	const curSrc = (img.getAttribute('src') || '').trim();
+	const realSrc = (
+		img.getAttribute('data-src') ||
+		img.getAttribute('data-original') ||
+		img.getAttribute('data-actualsrc') ||
+		img.getAttribute('data-lazy-src') ||
+		''
+	).trim();
+	if (realSrc && (!curSrc || curSrc.startsWith('data:') || curSrc.startsWith('blob:'))) {
+		img.setAttribute('src', realSrc);
+		lazyImgFixed++;
+	}
+}
+if (lazyImgFixed) console.error(`[adapt] 懒加载图片属性提升 ${lazyImgFixed} 张`);
+
+// 2e. 通用清理：无信息量的文件名 caption/alt（如微信全部图片 alt/caption 都叫 image.png）
 const FILENAME_RE = /^[\w\-. ]+\.(png|jpe?g|webp|gif|avif|svg)$/i;
 let captionCleaned = 0;
 for (const cap of Array.from(document.querySelectorAll('figcaption'))) {
@@ -89,9 +167,7 @@ const result = await Defuddle(document, url, { markdown: true });
 let c = result.content || '';
 
 // ---------- 4. 自动清理（目标是清爽干净的 Markdown）----------
-// 块级公式内部换行替换为空格：部分下游导入方（如飞书 markdown 导入）会把 $$ 内的
-// 换行拉平，导致 "\qquad\nf(" 变成未定义命令 "\qquadf" 而整条公式被静默过滤。
-// LaTeX 中换行本身不承载语义（换行语义靠 \\），拉平为空格是安全变换。
+// 4a. 块级公式内部换行替换为空格：防止飞书 markdown 导入拉平换行导致命令粘连（如 "\qquad\nf(" -> "\qquadf"）
 let formulaNewlines = 0;
 c = c.replace(/\$\$([\s\S]*?)\$\$/g, (m, inner) => {
 	const n = (inner.match(/\n/g) || []).length;
@@ -101,34 +177,54 @@ c = c.replace(/\$\$([\s\S]*?)\$\$/g, (m, inner) => {
 });
 if (formulaNewlines) console.error(`[clean] 块级公式内部换行替换为空格 ${formulaNewlines} 处`);
 
-// 知乎站内词条链接（zhida 搜索链接带长 token，无信息量）还原为纯文字
+// 4b. 知乎站内词条链接（zhida 搜索链接带长 token，无信息量）还原为纯文字
 const zhidaLinks = (c.match(/\[[^\]]*\]\(https?:\/\/zhida\.zhihu\.com\/search[^)]*\)/g) || []).length;
 if (zhidaLinks) {
 	c = c.replace(/\[([^\]]*)\]\(https?:\/\/zhida\.zhihu\.com\/search[^)]*\)/g, '$1');
 	console.error(`[clean] 知乎词条链接还原为纯文字 ${zhidaLinks} 处`);
 }
-// 微信尾部推广区块（“往期推荐/交流群”之后的都是推广内容），默认截断，环境变量 CLIP_KEEP_TAIL=1 保留
+
+// 4c. 知乎外链跳转链接解包：https://link.zhihu.com/?target=<encoded> -> 真实 URL
+let zhihuRedirects = 0;
+c = c.replace(/https?:\/\/link\.zhihu\.com\/\?target=([^)\s"'<>]+)/g, (m, target) => {
+	try {
+		const decoded = decodeURIComponent(target);
+		if (/^https?:\/\//i.test(decoded)) {
+			zhihuRedirects++;
+			return decoded;
+		}
+	} catch {}
+	return m;
+});
+if (zhihuRedirects) console.error(`[clean] 知乎跳转外链解包 ${zhihuRedirects} 处`);
+
+// 4d. 微信尾部推广区块（“往期推荐/往期回顾”），默认截断，环境变量 CLIP_KEEP_TAIL=1 保留
+// 仅在文档后 25% 位置（且 >200 字符）触发，避免误伤正文前中段提及“往期回顾”的句子
 if (!process.env.CLIP_KEEP_TAIL) {
-	const tailIdx = c.search(/\n\*?\*?往期(推荐|回顾)/);
-	if (tailIdx > 200) {
+	const tailRe = /\n(?:#{1,6}\s+)?\*?\*?往期(推荐|回顾)/g;
+	const minPos = Math.max(200, Math.floor(c.length * 0.75));
+	let tailIdx = -1;
+	for (const m of c.matchAll(tailRe)) {
+		if (m.index >= minPos) {
+			tailIdx = m.index;
+			break;
+		}
+	}
+	if (tailIdx !== -1) {
 		console.error(`[clean] 截断微信尾部推广内容 ${c.length - tailIdx} 字符`);
 		c = c.slice(0, tailIdx).replace(/\n+$/, '\n');
 	}
 }
 
-// ---------- 6. 诊断与统计 ----------
-// 先剥块公式再数行内，否则单行 $$...$$ 会被行内正则重复计数（虚高导致回读比对误判）
-const noBlockFormula = c.replace(/\$\$[^$]+\$\$/g, '');
-const inline = (noBlockFormula.match(/(?<!\$)\$(?!\$)[^$\n]+?(?<!\$)\$(?!\$)/g) || []).length;
-const block = (c.match(/\$\$[^$]+\$\$/g) || []).length;
-const imgs = (c.match(/!\[[^\]]*\]\([^)]+\)/g) || []).length;
-const headings = (c.match(/^#{1,6} /gm) || []).length;
+// ---------- 5. 诊断与统计（单一口径，直接复用 postcheck.mjs）----------
+const { stats } = analyze(c);
+const inline = stats.formulas_inline;
+const block = stats.formulas_block;
+const imgs = stats.images;
+const headings = stats.headings;
 console.error(`[result] title=${result.title || '?'} | wordCount=${result.wordCount || 0} | markdown=${c.length}字符 | 公式=${inline + block}(行内${inline}块级${block}) | 图片=${imgs} | 标题=${headings}`);
 
-// ---------- 7. 质量判读（只提示，不改退出码）----------
-// 反爬验证页是最常见的「假成功」：HTTP 200、文件写出来了，正文只有几十字。
-// 实测某公众号链接返回「环境异常，完成验证后即可继续访问」，
-// 旧版本照样报 fetch 200 + 已保存，产出 66 字符的「成功」文件。
+// ---------- 6. 质量判读（只提示，不改退出码）----------
 const VERIFY_RE = /环境异常|完成验证后即可继续访问|访问异常|请完成验证|验证码|Just a moment|Enable JavaScript|are you a robot/i;
 const qualityReasons = [];
 if (VERIFY_RE.test(c.slice(0, 800))) qualityReasons.push('命中验证页/挑战页关键词');
@@ -141,8 +237,8 @@ if (qualityReasons.length) {
 	console.error(`[quality] ✓ 正文 ${result.wordCount || 0} 字、公式 ${inline + block}、图片 ${imgs}`);
 }
 
-// YAML frontmatter：defuddle 的元信息全量落盘（此前只写 content 全丢了）
-const esc = (s) => String(s || '').replace(/"/g, '\\"');
+// YAML frontmatter：defuddle 的元信息全量落盘
+const esc = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, ' ');
 const fm = [
 	'---',
 	`title: "${esc(result.title)}"`,
@@ -157,6 +253,7 @@ const fm = [
 	`clipped_at: "${new Date().toISOString().slice(0, 10)}"`,
 	'---',
 	'',
+	'',
 ].filter((l) => l !== null).join('\n');
 
 writeFileSync(out, fm + c);
@@ -166,7 +263,7 @@ console.error(`[result] 已保存 ${out}（含 frontmatter）`);
 const baseline = { title: result.title || '', formulas: inline + block, images: imgs, headings };
 try { writeFileSync(out.replace(/\.md$/, '') + '.baseline.json', JSON.stringify(baseline, null, 2)); } catch {}
 
-// 5. 清理临时 HTML（成功后）
+// ---------- 7. 清理临时 HTML（仅清理 /tmp 下由浏览器通道产出的临时文件）----------
 if (htmlFile && existsSync(htmlFile) && htmlFile.startsWith('/tmp/')) {
 	try { rmSync(htmlFile); } catch {}
 }

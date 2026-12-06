@@ -1,21 +1,42 @@
 {
-  "说明": "回归样例。fixture 是渲染后的 HTML 快照，跑这个文件不联网；expect 与 clip.mjs 写出的基线一致。",
+  "说明": "回归样例。fixture 是 HTML 快照，跑这个文件不联网；expect 与 clip.mjs 写出的基线一致。",
   "cases": [
     {
       "name": "wechat-math",
-      "site": "微信公众号",
+      "site": "微信公众号 (data-math-raw)",
       "fixture": "fixtures/wechat.html",
       "sourceUrl": "https://mp.weixin.qq.com/s/example",
-      "expect": { "formulas_inline": 1, "formulas_block": 1, "images": 1, "headings": 1, "minWords": 200 },
-      "covers": ["data-math-raw → MathML 转换", "文件名式 caption 清理", "尾部推广截断"]
+      "expect": { "formulas_inline": 1, "formulas_block": 1, "images": 1, "headings": 0, "minWords": 200 },
+      "mustNotContain": ["往期推荐", "推广内容", "image.png"],
+      "covers": ["data-math-raw → MathML 转换", "文件名式 caption 清理", "尾部 ## 往期推荐 截断"]
+    },
+    {
+      "name": "wechat-data-formula",
+      "site": "微信公众号 (mdnice data-formula)",
+      "fixture": "fixtures/wechat-data-formula.html",
+      "sourceUrl": "https://mp.weixin.qq.com/s/example-loop",
+      "expect": { "formulas_inline": 2, "formulas_block": 1, "images": 1, "headings": 1, "minWords": 200 },
+      "mustContain": ["在往期回顾里我们讨论过", "https://mmbiz.qpic.cn/mmbiz_png/loop_arch/640"],
+      "mustNotContain": ["往期推荐", "加入交流群", "image.png"],
+      "covers": ["嵌套 data-formula 去重防翻倍", "data-src 懒加载图片提升", "仅后 25% 才截断尾部推广"]
     },
     {
       "name": "zhihu-math",
-      "site": "知乎",
+      "site": "知乎 (已渲染 MathML)",
       "fixture": "fixtures/zhihu.html",
       "sourceUrl": "https://zhuanlan.zhihu.com/p/example",
       "expect": { "formulas_inline": 1, "formulas_block": 1, "images": 1, "headings": 0, "minWords": 200 },
-      "covers": ["ztext-math 的 MathML annotation → LaTeX", "正文容器选择器", "图片直链保留"]
+      "covers": ["ztext-math 已渲染场景兼容", "正文容器选择器", "图片直链保留"]
+    },
+    {
+      "name": "zhihu-unrendered-tex",
+      "site": "知乎 (未渲染 data-tex)",
+      "fixture": "fixtures/zhihu-unrendered-tex.html",
+      "sourceUrl": "https://zhuanlan.zhihu.com/p/example-unrendered",
+      "expect": { "formulas_inline": 1, "formulas_block": 2, "images": 1, "headings": 1, "minWords": 200 },
+      "mustContain": ["https://arxiv.org/abs/2401.00001", "https://pic2.zhimg.com/v2-lr-curve_r.jpg"],
+      "mustNotContain": ["link.zhihu.com", "zhida.zhihu.com"],
+      "covers": ["未渲染 ztext-math[data-tex] 直接提取", "data-eeimg=2 与末尾裸 \\\\ 识别", "外链跳转解包", "zhida 词条去链", "data-actualsrc 图片提升"]
     }
   ]
 }

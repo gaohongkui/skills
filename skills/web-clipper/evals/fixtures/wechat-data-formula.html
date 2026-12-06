@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>Loop Transformer 架构笔记</title></head>
+<body>
+<div id="js_content" class="rich_media_content">
+  <h1>Loop Transformer 架构笔记</h1>
+  <p>在往期回顾里我们讨论过标准 Transformer 的深度扩展瓶颈，今天继续看循环深度（Looped Transformer）如何以更少参数实现更深推理。</p>
+  <h2>核心公式推导</h2>
+  <p>设第 <span data-formula="t"><span data-formula="t">t</span></span> 步隐状态为 <span data-formula="h_t \in \mathbb{R}^d"><span data-formula="h_t \in \mathbb{R}^d">h_t</span></span>，共享块递推满足如下形式：</p>
+  <section data-formula="h_{t+1} = \mathrm{Block}_\theta(h_t + x_0)"><span>h_{t+1} = Block(h_t + x_0)</span></section>
+  <p>与普通堆叠层相比，循环结构在不增加权重显存占用的前提下提升了有效计算深度，在长链推理与算法泛化任务上表现突出。</p>
+  <figure><img src="data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=" data-src="https://mmbiz.qpic.cn/mmbiz_png/loop_arch/640" alt="image.png"><figcaption>image.png</figcaption></figure>
+  <p>实验层面需要重点关注循环步数、梯度截断与 KV Cache 复用策略，否则推理延迟和训练稳定性都会成为新的瓶颈，实际工程落地需要综合权衡吞吐与质量。</p>
+  <p>此外在预训练与后训练阶段，还可以结合自适应退出机制为不同难度的 token 分配不同的循环次数，从而实现类似动态算力分配的效果。</p>
+  <h2>往期推荐</h2>
+  <p>欢迎关注公众号，回复关键词加入交流群。</p>
+</div>
+</body></html>
