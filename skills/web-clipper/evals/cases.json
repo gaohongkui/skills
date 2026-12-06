@@ -16,9 +16,9 @@
       "fixture": "fixtures/wechat-data-formula.html",
       "sourceUrl": "https://mp.weixin.qq.com/s/example-loop",
       "expect": { "formulas_inline": 2, "formulas_block": 1, "images": 1, "headings": 1, "minWords": 200 },
-      "mustContain": ["在往期回顾里我们讨论过", "https://mmbiz.qpic.cn/mmbiz_png/loop_arch/640"],
-      "mustNotContain": ["往期推荐", "加入交流群", "image.png"],
-      "covers": ["嵌套 data-formula 去重防翻倍", "data-src 懒加载图片提升", "仅后 25% 才截断尾部推广"]
+      "mustContain": ["在往期回顾里我们讨论过", "<sup>[1]</sup>", "https://mmbiz.qpic.cn/mmbiz_png/loop_arch/640"],
+      "mustNotContain": ["往期推荐", "加入交流群", "image.png", "&#91;", "&#93;"],
+      "covers": ["嵌套 data-formula 去重防翻倍", "data-src 懒加载图片提升", "仅后 25% 才截断尾部推广", "sup 方括号实体还原防飞书乱码"]
     },
     {
       "name": "zhihu-math",
