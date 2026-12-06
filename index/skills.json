@@ -50,7 +50,7 @@
     {
       "name": "web-clipper",
       "description": "把一个网页剪藏成干净、图文公式都正确的 Markdown 文件，可选导入飞书知识库。 当用户丢来一个链接并说「剪藏」「保存成 Markdown」「提取正文」「抓取这篇文章」， 或需要处理知乎、微信公众号这类带公式和图片的文章时使用。 Use when the user shares a URL and wants it clipped to Markdown with formulas and images intact.",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "category": "docs",
       "tags": [
         "clip",

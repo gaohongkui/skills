@@ -3,7 +3,7 @@
 <body>
 <div id="js_content" class="rich_media_content">
   <h1>Loop Transformer 架构笔记</h1>
-  <p>在往期回顾里我们讨论过标准 Transformer 的深度扩展瓶颈，今天继续看循环深度（Looped Transformer）如何以更少参数实现更深推理。</p>
+  <p>在往期回顾里我们讨论过标准 Transformer 的深度扩展瓶颈<sup>[1]</sup>，今天继续看循环深度（Looped Transformer）如何以更少参数实现更深推理。</p>
   <h2>核心公式推导</h2>
   <p>设第 <span data-formula="t"><span data-formula="t">t</span></span> 步隐状态为 <span data-formula="h_t \in \mathbb{R}^d"><span data-formula="h_t \in \mathbb{R}^d">h_t</span></span>，共享块递推满足如下形式：</p>
   <section data-formula="h_{t+1} = \mathrm{Block}_\theta(h_t + x_0)"><span>h_{t+1} = Block(h_t + x_0)</span></section>

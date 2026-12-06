@@ -198,6 +198,18 @@ c = c.replace(/https?:\/\/link\.zhihu\.com\/\?target=([^)\s"'<>]+)/g, (m, target
 });
 if (zhihuRedirects) console.error(`[clean] 知乎跳转外链解包 ${zhihuRedirects} 处`);
 
+// 4c2. 解码 <sup>/<sub> 内的方括号数字实体（defuddle/turndown 会把 <sup>[1]</sup> 转成 <sup>&#91;1&#93;</sup>，
+// 飞书导入会把 <sup> 渲染为 LaTeX 上标，未解码的 &/# 会变成 \char"26\char"2391; 乱码）
+let supEntities = 0;
+c = c.replace(/<(sup|sub)>([^<]*&#(?:91|93|x5[bd]);[^<]*)<\/\1>/gi, (m, tag, inner) => {
+	const fixed = inner
+		.replace(/&#(?:91|x5b);/gi, '[')
+		.replace(/&#(?:93|x5d);/gi, ']');
+	if (fixed !== inner) supEntities++;
+	return `<${tag}>${fixed}</${tag}>`;
+});
+if (supEntities) console.error(`[clean] 上下标方括号实体还原 ${supEntities} 处`);
+
 // 4d. 微信尾部推广区块（“往期推荐/往期回顾”），默认截断，环境变量 CLIP_KEEP_TAIL=1 保留
 // 仅在文档后 25% 位置（且 >200 字符）触发，避免误伤正文前中段提及“往期回顾”的句子
 if (!process.env.CLIP_KEEP_TAIL) {

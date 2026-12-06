@@ -8,7 +8,7 @@ description: >-
 license: MIT
 compatibility: 需要 Node.js 18+；核心依赖 defuddle + linkedom 建议全局安装（npm install -g）；浏览器通道优先用 Orca 内置浏览器或可选 Playwright chromium。
 metadata:
-  version: 1.1.0
+  version: 1.1.1
   category: docs
   tags: [clip, markdown, formula, playwright, feishu]
   summary-en: Clip a web page into clean Markdown with formulas, images and metadata intact.

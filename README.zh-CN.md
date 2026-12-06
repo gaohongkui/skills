@@ -43,7 +43,7 @@ skill 会落在 `.agents/skills/`（项目级）或 `~/.agents/skills/`（全局
 | --- | --- | --- | --- |
 | [`handoff-writer`](skills/handoff-writer/SKILL.md) | 把一段长会话整理成 HANDOFF.md，让新会话不读历史就能接手。 | `meta` | 0.1.0 |
 | [`skill-rsi`](skills/skill-rsi/SKILL.md) | 检查并改造现有 Skill，让它从一份依赖 AI 理解和执行的操作说明，逐步变成结构清晰、 工具可靠、结果可验证、能根据反馈持续改进的工作系统。 | `meta` | 0.2.0 |
-| [`web-clipper`](skills/web-clipper/SKILL.md) | 把一个网页剪藏成干净、图文公式都正确的 Markdown 文件，可选导入飞书知识库。 | `docs` | 1.1.0 |
+| [`web-clipper`](skills/web-clipper/SKILL.md) | 把一个网页剪藏成干净、图文公式都正确的 Markdown 文件，可选导入飞书知识库。 | `docs` | 1.1.1 |
 
 Claude Code 用户可以把同一批 skill 装成托管插件：
 
