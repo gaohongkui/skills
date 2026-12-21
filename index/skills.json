@@ -49,15 +49,17 @@
     },
     {
       "name": "web-clipper",
-      "description": "把一个网页剪藏成干净、图文公式都正确的 Markdown 文件，可选导入飞书知识库。 当用户丢来一个链接并说「剪藏」「保存成 Markdown」「提取正文」「抓取这篇文章」， 或需要处理知乎、微信公众号这类带公式和图片的文章时使用。 Use when the user shares a URL and wants it clipped to Markdown with formulas and images intact.",
-      "version": "1.1.1",
+      "description": "把一个网页剪藏成干净、图文公式都正确的 Markdown 文件，可选导入飞书知识库。 当用户丢来一个链接并说「剪藏」「保存成 Markdown」「提取正文」「抓取这篇文章」， 或需要处理知乎、微信公众号、X/Twitter 推文线程、Bluesky 帖子这类带公式和图片的内容时使用。 Use when the user shares a URL and wants it clipped to Markdown with formulas and images intact (including X/Twitter and Bluesky posts/threads via the free FxEmbed API).",
+      "version": "1.2.0",
       "category": "docs",
       "tags": [
         "clip",
         "markdown",
         "formula",
         "playwright",
-        "feishu"
+        "feishu",
+        "twitter",
+        "bluesky"
       ],
       "license": "MIT",
       "compatibility": "需要 Node.js 18+；核心依赖 defuddle + linkedom 建议全局安装（npm install -g）；浏览器通道优先用 Orca 内置浏览器或可选 Playwright chromium。",
@@ -67,6 +69,10 @@
       "files": [
         "SKILL.md",
         "evals/cases.json",
+        "evals/fixtures/fx-bluesky-thread.json",
+        "evals/fixtures/fx-twitter-photos.json",
+        "evals/fixtures/fx-twitter-poll-quote.json",
+        "evals/fixtures/fx-twitter-thread.json",
         "evals/fixtures/wechat-data-formula.html",
         "evals/fixtures/wechat.html",
         "evals/fixtures/zhihu-unrendered-tex.html",
@@ -75,6 +81,7 @@
         "references/lark-import.md",
         "scripts/browser-fetch.mjs",
         "scripts/clip.mjs",
+        "scripts/fxembed.mjs",
         "scripts/load-deps.mjs",
         "scripts/package.json",
         "scripts/postcheck.mjs",
