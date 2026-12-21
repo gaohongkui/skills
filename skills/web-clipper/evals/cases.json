@@ -1,42 +1,210 @@
 {
-  "说明": "回归样例。fixture 是 HTML 快照，跑这个文件不联网；expect 与 clip.mjs 写出的基线一致。",
+  "说明": "回归样例。fixture 是 HTML 快照（社交平台为 FxEmbed API 响应 JSON），跑这个文件不联网；expect 与 clip.mjs 写出的基线一致。",
   "cases": [
     {
       "name": "wechat-math",
       "site": "微信公众号 (data-math-raw)",
       "fixture": "fixtures/wechat.html",
       "sourceUrl": "https://mp.weixin.qq.com/s/example",
-      "expect": { "formulas_inline": 1, "formulas_block": 1, "images": 1, "headings": 0, "minWords": 200 },
-      "mustNotContain": ["往期推荐", "推广内容", "image.png"],
-      "covers": ["data-math-raw → MathML 转换", "文件名式 caption 清理", "尾部 ## 往期推荐 截断"]
+      "expect": {
+        "formulas_inline": 1,
+        "formulas_block": 1,
+        "images": 1,
+        "headings": 0,
+        "minWords": 200
+      },
+      "mustNotContain": [
+        "往期推荐",
+        "推广内容",
+        "image.png"
+      ],
+      "covers": [
+        "data-math-raw → MathML 转换",
+        "文件名式 caption 清理",
+        "尾部 ## 往期推荐 截断"
+      ]
     },
     {
       "name": "wechat-data-formula",
       "site": "微信公众号 (mdnice data-formula)",
       "fixture": "fixtures/wechat-data-formula.html",
       "sourceUrl": "https://mp.weixin.qq.com/s/example-loop",
-      "expect": { "formulas_inline": 2, "formulas_block": 1, "images": 1, "headings": 1, "minWords": 200 },
-      "mustContain": ["在往期回顾里我们讨论过", "<sup>[1]</sup>", "https://mmbiz.qpic.cn/mmbiz_png/loop_arch/640"],
-      "mustNotContain": ["往期推荐", "加入交流群", "image.png", "&#91;", "&#93;"],
-      "covers": ["嵌套 data-formula 去重防翻倍", "data-src 懒加载图片提升", "仅后 25% 才截断尾部推广", "sup 方括号实体还原防飞书乱码"]
+      "expect": {
+        "formulas_inline": 2,
+        "formulas_block": 1,
+        "images": 1,
+        "headings": 1,
+        "minWords": 200
+      },
+      "mustContain": [
+        "在往期回顾里我们讨论过",
+        "<sup>[1]</sup>",
+        "https://mmbiz.qpic.cn/mmbiz_png/loop_arch/640"
+      ],
+      "mustNotContain": [
+        "往期推荐",
+        "加入交流群",
+        "image.png",
+        "&#91;",
+        "&#93;"
+      ],
+      "covers": [
+        "嵌套 data-formula 去重防翻倍",
+        "data-src 懒加载图片提升",
+        "仅后 25% 才截断尾部推广",
+        "sup 方括号实体还原防飞书乱码"
+      ]
     },
     {
       "name": "zhihu-math",
       "site": "知乎 (已渲染 MathML)",
       "fixture": "fixtures/zhihu.html",
       "sourceUrl": "https://zhuanlan.zhihu.com/p/example",
-      "expect": { "formulas_inline": 1, "formulas_block": 1, "images": 1, "headings": 0, "minWords": 200 },
-      "covers": ["ztext-math 已渲染场景兼容", "正文容器选择器", "图片直链保留"]
+      "expect": {
+        "formulas_inline": 1,
+        "formulas_block": 1,
+        "images": 1,
+        "headings": 0,
+        "minWords": 200
+      },
+      "covers": [
+        "ztext-math 已渲染场景兼容",
+        "正文容器选择器",
+        "图片直链保留"
+      ]
     },
     {
       "name": "zhihu-unrendered-tex",
       "site": "知乎 (未渲染 data-tex)",
       "fixture": "fixtures/zhihu-unrendered-tex.html",
       "sourceUrl": "https://zhuanlan.zhihu.com/p/example-unrendered",
-      "expect": { "formulas_inline": 1, "formulas_block": 2, "images": 1, "headings": 1, "minWords": 200 },
-      "mustContain": ["https://arxiv.org/abs/2401.00001", "https://pic2.zhimg.com/v2-lr-curve_r.jpg"],
-      "mustNotContain": ["link.zhihu.com", "zhida.zhihu.com"],
-      "covers": ["未渲染 ztext-math[data-tex] 直接提取", "data-eeimg=2 与末尾裸 \\\\ 识别", "外链跳转解包", "zhida 词条去链", "data-actualsrc 图片提升"]
+      "expect": {
+        "formulas_inline": 1,
+        "formulas_block": 2,
+        "images": 1,
+        "headings": 1,
+        "minWords": 200
+      },
+      "mustContain": [
+        "https://arxiv.org/abs/2401.00001",
+        "https://pic2.zhimg.com/v2-lr-curve_r.jpg"
+      ],
+      "mustNotContain": [
+        "link.zhihu.com",
+        "zhida.zhihu.com"
+      ],
+      "covers": [
+        "未渲染 ztext-math[data-tex] 直接提取",
+        "data-eeimg=2 与末尾裸 \\\\ 识别",
+        "外链跳转解包",
+        "zhida 词条去链",
+        "data-actualsrc 图片提升"
+      ]
+    },
+    {
+      "name": "fx-twitter-thread",
+      "site": "X/Twitter 线程 (FxEmbed API)",
+      "fixture": "fixtures/fx-twitter-thread.json",
+      "sourceUrl": "https://x.com/OpenAI/status/2133960979360985268",
+      "expect": {
+        "formulas_inline": 0,
+        "formulas_block": 0,
+        "images": 5,
+        "headings": 5,
+        "minWords": 250
+      },
+      "mustContain": [
+        "### 1/5 · @OpenAI",
+        "### 5/5 · @OpenAI",
+        "GPT-Live-1.2",
+        "视频封面",
+        "https://pbs.twimg.com/media/HZ1UsCQa4AARszv.png?name=orig"
+      ],
+      "mustNotContain": [
+        "https://t.co/"
+      ],
+      "covers": [
+        "/2/thread 多条串成一篇",
+        "视频封面+链接",
+        "图片原图直链保留",
+        "text 中 t.co 已展开"
+      ]
+    },
+    {
+      "name": "fx-twitter-photos",
+      "site": "X/Twitter 多图线程 (FxEmbed API)",
+      "fixture": "fixtures/fx-twitter-photos.json",
+      "sourceUrl": "https://x.com/DKThomp/status/2131377461447274550",
+      "expect": {
+        "formulas_inline": 0,
+        "formulas_block": 0,
+        "images": 5,
+        "headings": 3,
+        "minWords": 250
+      },
+      "mustContain": [
+        "### 1/3 · @DKThomp",
+        "THERE IS SOMETHING VERY STRANGE",
+        "HZQryJiX0AA6zX8.jpg?name=orig"
+      ],
+      "mustNotContain": [
+        "mosaic.fxtwitter.com"
+      ],
+      "covers": [
+        "四图原图直链",
+        "mosaic 拼图不重复输出"
+      ]
+    },
+    {
+      "name": "fx-twitter-poll-quote",
+      "site": "X/Twitter 投票+引用+卡片（合成夹具）",
+      "fixture": "fixtures/fx-twitter-poll-quote.json",
+      "sourceUrl": "https://x.com/jack/status/20",
+      "expect": {
+        "formulas_inline": 0,
+        "formulas_block": 0,
+        "images": 1,
+        "headings": 0,
+        "minWords": 40
+      },
+      "mustContain": [
+        "**投票**（共 1603 票）",
+        "Weekly — 38.2%（612 票）",
+        "**引用 @example**",
+        "Example paper",
+        "社区备注"
+      ],
+      "covers": [
+        "poll 选项/票数渲染",
+        "quote 引用块",
+        "card 链接卡片",
+        "community_note",
+        "（在真实响应上按 OpenAPI schema 补字段合成）"
+      ]
+    },
+    {
+      "name": "fx-bluesky-thread",
+      "site": "Bluesky 帖子线程 (FxEmbed API)",
+      "fixture": "fixtures/fx-bluesky-thread.json",
+      "sourceUrl": "https://bsky.app/profile/grain.social/post/3n4ye63gvls24",
+      "expect": {
+        "formulas_inline": 0,
+        "formulas_block": 0,
+        "images": 2,
+        "headings": 2,
+        "minWords": 20
+      },
+      "mustContain": [
+        "### 1/2 · @grain.social",
+        "### 2/2 · @grain.social",
+        "we also have fun new stickers",
+        "cdn.bsky.app/img/feed_fullsize"
+      ],
+      "covers": [
+        "Bluesky /2/thread 渲染",
+        "视频缩略图+链接",
+        "自回复串成一篇"
+      ]
     }
   ]
 }

@@ -1,0 +1,259 @@
+{
+ "status": {
+  "type": "status",
+  "url": "https://x.com/jack/status/20",
+  "id": "20",
+  "text": "Which release cadence do you prefer for the next model? Vote below, then read the quoted thread.",
+  "raw_text": {
+   "text": "Which release cadence do you prefer for the next model? Vote below, then read the quoted thread.",
+   "display_text_range": [
+    0,
+    24
+   ],
+   "facets": []
+  },
+  "author": {
+   "screen_name": "jack",
+   "url": "https://x.com/jack",
+   "id": "12",
+   "followers": 12432218,
+   "following": 3,
+   "likes": 41889,
+   "media_count": 2976,
+   "statuses": 31341,
+   "name": "jack",
+   "description": "no state is the best state",
+   "raw_description": {
+    "text": "no state is the best state",
+    "facets": []
+   },
+   "location": "",
+   "banner_url": "https://pbs.twimg.com/profile_banners/12/1742427520",
+   "avatar_url": "https://pbs.twimg.com/profile_images/1661201415899951105/azNjKOSH_200x200.jpg",
+   "joined": "Tue Mar 21 20:50:14 +0000 2006",
+   "protected": false,
+   "website": null,
+   "verification": {
+    "verified": true,
+    "verified_at": null,
+    "type": "individual"
+   },
+   "type": "profile"
+  },
+  "replies": 19258,
+  "reposts": 125154,
+  "likes": 326960,
+  "bookmarks": 25511,
+  "quotes": 8131,
+  "embed_card": "tweet",
+  "created_at": "Tue Mar 21 20:50:14 +0000 2006",
+  "created_timestamp": 1142974214,
+  "views": null,
+  "is_note_tweet": false,
+  "community_note": {
+   "text": "Readers added context: this post is a synthetic fixture.",
+   "facets": []
+  },
+  "lang": "en",
+  "replying_to": null,
+  "media": {},
+  "provider": "twitter",
+  "reposted_by": null,
+  "poll": {
+   "choices": [
+    {
+     "label": "Weekly",
+     "count": 612,
+     "percentage": 38.2
+    },
+    {
+     "label": "Monthly",
+     "count": 850,
+     "percentage": 53.0
+    },
+    {
+     "label": "Quarterly",
+     "count": 141,
+     "percentage": 8.8
+    }
+   ],
+   "total_votes": 1603,
+   "ends_at": "2026-12-28T00:00:00.000Z",
+   "time_left_en": "7 days"
+  },
+  "quote": {
+   "type": "status",
+   "id": "2100000000000000001",
+   "url": "https://x.com/example/status/2100000000000000001",
+   "text": "A quoted post body with a photo.\nSecond line of the quote.",
+   "author": {
+    "type": "profile",
+    "id": "9000000001",
+    "name": "Example Researcher",
+    "screen_name": "example",
+    "url": "https://x.com/example"
+   },
+   "media": {
+    "photos": [
+     {
+      "type": "photo",
+      "id": "9001",
+      "url": "https://pbs.twimg.com/media/EXAMPLE.jpg",
+      "width": 1200,
+      "height": 800,
+      "altText": "Quoted chart"
+     }
+    ]
+   }
+  },
+  "card": {
+   "url": "https://example.com/paper",
+   "title": "Example paper",
+   "description": "A link card for the synthetic fixture."
+  }
+ },
+ "thread": [
+  {
+   "type": "status",
+   "url": "https://x.com/jack/status/20",
+   "id": "20",
+   "text": "Which release cadence do you prefer for the next model? Vote below, then read the quoted thread.",
+   "raw_text": {
+    "text": "Which release cadence do you prefer for the next model? Vote below, then read the quoted thread.",
+    "display_text_range": [
+     0,
+     24
+    ],
+    "facets": []
+   },
+   "author": {
+    "screen_name": "jack",
+    "url": "https://x.com/jack",
+    "id": "12",
+    "followers": 12432218,
+    "following": 3,
+    "likes": 41889,
+    "media_count": 2976,
+    "statuses": 31341,
+    "name": "jack",
+    "description": "no state is the best state",
+    "raw_description": {
+     "text": "no state is the best state",
+     "facets": []
+    },
+    "location": "",
+    "banner_url": "https://pbs.twimg.com/profile_banners/12/1742427520",
+    "avatar_url": "https://pbs.twimg.com/profile_images/1661201415899951105/azNjKOSH_200x200.jpg",
+    "joined": "Tue Mar 21 20:50:14 +0000 2006",
+    "protected": false,
+    "website": null,
+    "verification": {
+     "verified": true,
+     "verified_at": null,
+     "type": "individual"
+    },
+    "type": "profile"
+   },
+   "replies": 19258,
+   "reposts": 125154,
+   "likes": 326960,
+   "bookmarks": 25511,
+   "quotes": 8131,
+   "embed_card": "tweet",
+   "created_at": "Tue Mar 21 20:50:14 +0000 2006",
+   "created_timestamp": 1142974214,
+   "views": null,
+   "is_note_tweet": false,
+   "community_note": {
+    "text": "Readers added context: this post is a synthetic fixture.",
+    "facets": []
+   },
+   "lang": "en",
+   "replying_to": null,
+   "media": {},
+   "provider": "twitter",
+   "reposted_by": null,
+   "poll": {
+    "choices": [
+     {
+      "label": "Weekly",
+      "count": 612,
+      "percentage": 38.2
+     },
+     {
+      "label": "Monthly",
+      "count": 850,
+      "percentage": 53.0
+     },
+     {
+      "label": "Quarterly",
+      "count": 141,
+      "percentage": 8.8
+     }
+    ],
+    "total_votes": 1603,
+    "ends_at": "2026-12-28T00:00:00.000Z",
+    "time_left_en": "7 days"
+   },
+   "quote": {
+    "type": "status",
+    "id": "2100000000000000001",
+    "url": "https://x.com/example/status/2100000000000000001",
+    "text": "A quoted post body with a photo.\nSecond line of the quote.",
+    "author": {
+     "type": "profile",
+     "id": "9000000001",
+     "name": "Example Researcher",
+     "screen_name": "example",
+     "url": "https://x.com/example"
+    },
+    "media": {
+     "photos": [
+      {
+       "type": "photo",
+       "id": "9001",
+       "url": "https://pbs.twimg.com/media/EXAMPLE.jpg",
+       "width": 1200,
+       "height": 800,
+       "altText": "Quoted chart"
+      }
+     ]
+    }
+   },
+   "card": {
+    "url": "https://example.com/paper",
+    "title": "Example paper",
+    "description": "A link card for the synthetic fixture."
+   }
+  }
+ ],
+ "author": {
+  "screen_name": "jack",
+  "url": "https://x.com/jack",
+  "id": "12",
+  "followers": 12432218,
+  "following": 3,
+  "likes": 41889,
+  "media_count": 2976,
+  "statuses": 31341,
+  "name": "jack",
+  "description": "no state is the best state",
+  "raw_description": {
+   "text": "no state is the best state",
+   "facets": []
+  },
+  "location": "",
+  "banner_url": "https://pbs.twimg.com/profile_banners/12/1742427520",
+  "avatar_url": "https://pbs.twimg.com/profile_images/1661201415899951105/azNjKOSH_200x200.jpg",
+  "joined": "Tue Mar 21 20:50:14 +0000 2006",
+  "protected": false,
+  "website": null,
+  "verification": {
+   "verified": true,
+   "verified_at": null,
+   "type": "individual"
+  },
+  "type": "profile"
+ },
+ "code": 200
+}
